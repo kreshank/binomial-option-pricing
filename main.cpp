@@ -1,10 +1,9 @@
 #include <iostream>
-#include <vector>
 #include <unordered_map>
-#include <functional>
 #include <string>
 #include <stdexcept>
 #include "binom.hpp"
+#include "dsl/lexer.hpp"
 
 template<typename T>
 void dispatch(int, char*[]);
@@ -23,7 +22,7 @@ int main(int argc, char* argv[])
   };
   
   if (argc < 2 || !dispatch_table.count(argv[1])) {
-    std::cerr << "Usage: " << argv[0] << " f[loat]|d[ouble] OptionType N S0 K u d r [\"payout formula\"]" << std::endl;
+    std::cerr << "Usage: " << argv[0] << " f[loat]|d[ouble] OptionType N S0 K u d r [payout formula]" << std::endl;
     return 1;
   }
   
@@ -59,6 +58,9 @@ Scenario<T> create_scenario(int argc, char* argv[]) {
   scenario.pstr = (1 + scenario.r - scenario.d) / (scenario.u - scenario.d);
   scenario.qstr = 1 - scenario.pstr;
   scenario.discount = 1 / (1 + scenario.r);
+  if (argc >=  10) {
+    scenario.payout_formula = argv[9];
+  }
   return scenario;
 }
 

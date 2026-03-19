@@ -8,14 +8,16 @@ enum class OptionType {
   Call,
   Put,
   EUCall,
-  EUPut
+  EUPut,
+  Custom
 };
 
-BiMap<OptionType, std::string> OptionTypeBMap = {
+static BiMap<OptionType, std::string> OptionTypeBMap = {
   {OptionType::Call, "Call"},
   {OptionType::Put, "Put"},
   {OptionType::EUCall, "EUCall"},
-  {OptionType::EUPut, "EUPut"}
+  {OptionType::EUPut, "EUPut"},
+  {OptionType::Custom, "Custom"},
 };
 
 template<typename T>
@@ -30,6 +32,7 @@ struct Scenario {
   T pstr;
   T qstr;
   T discount;
+  std::string payout_formula;
   std::string to_string() const {
     std::stringstream ss;
     ss << "{\n";
@@ -40,6 +43,7 @@ struct Scenario {
     ss << "\tu = " << u << ",\n";
     ss << "\td = " << d << ",\n";
     ss << "\tr = " << r << ",\n";
+    ss << "\tf = " << payout_formula << ",\n";
     ss << "}";
     return ss.str();
   };

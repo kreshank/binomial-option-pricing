@@ -1,7 +1,9 @@
 #ifndef BINOM_H
 #define BINOM_H
 
-#include "parser.hpp"
+#include "dsl/parser.hpp"
+#include "options.hpp"
+#include <iostream>
 
 template<typename T>
 class _IBModel {
