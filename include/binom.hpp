@@ -1,8 +1,8 @@
 #ifndef BINOM_H
 #define BINOM_H
 
-#include "dsl/parser.hpp"
-#include "options.hpp"
+#include <dsl/engine.hpp>
+#include <common/options.hpp>
 #include <iostream>
 
 template<typename T>

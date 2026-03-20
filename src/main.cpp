@@ -2,8 +2,8 @@
 #include <unordered_map>
 #include <string>
 #include <stdexcept>
-#include "binom.hpp"
-#include "dsl/lexer.hpp"
+#include <binom.hpp>
+#include <dsl/engine.hpp>
 
 template<typename T>
 void dispatch(int, char*[]);
@@ -31,45 +31,11 @@ int main(int argc, char* argv[])
 }
 
 template<typename T>
-Scenario<T> create_scenario(int argc, char* argv[]) {
-  Scenario<T> scenario;
-  if (!OptionTypeBMap.contains(argv[2])) {
-    throw std::invalid_argument("Invalid OptionType. Requires: Call|Put|EUCall|EUPut|Custom.");
-  }
-  scenario.type = OptionTypeBMap.at(argv[2]);
-  scenario.periods = std::stoi(argv[3]);
-  if (scenario.periods <= 0) {
-    throw std::invalid_argument("Requires N > 0.");
-  }
-  scenario.initial = parse<T>(argv[4]);
-  if (scenario.initial <= 0) {
-    throw std::invalid_argument("Requires S_0 > 0.");
-  }
-  scenario.strike = parse<T>(argv[5]);
-  if (scenario.initial <= 0) {
-    throw std::invalid_argument("Requires K > 0.");
-  }
-  scenario.u = parse<T>(argv[6]);
-  scenario.d = parse<T>(argv[7]);
-  scenario.r = parse<T>(argv[8]);
-  if (not(0 < scenario.d && scenario.d < (1 + scenario.r) && (1 + scenario.r) < scenario.u)) {
-    throw std::invalid_argument("Requires 0 < d < 1 + r < u.");
-  }
-  scenario.pstr = (1 + scenario.r - scenario.d) / (scenario.u - scenario.d);
-  scenario.qstr = 1 - scenario.pstr;
-  scenario.discount = 1 / (1 + scenario.r);
-  if (argc >=  10) {
-    scenario.payout_formula = argv[9];
-  }
-  return scenario;
-}
-
-template<typename T>
 void dispatch(int argc, char* argv[]) {
   Scenario<T> scenario;
   EvalEngine<T> f;
   try {
-    scenario = create_scenario<T>(argc, argv);
+    scenario = parse_scenario<T>(argc, argv);
     std::cout << scenario.to_string() << std::endl;
     if (OptionTypeBMap.at(scenario.type) == "Custom") {
       f = EvalEngine<T>(argv[9]); 

@@ -1,9 +1,8 @@
-#ifndef UTILITY_H
-#define UTILITY_H
+#ifndef BIMAP_H
+#define BIMAP_H
 
 #include <map>
 #include <type_traits>
-#include <string>
 #include <utility>
 #include <initializer_list>
 
@@ -51,16 +50,5 @@ private:
   std::map<A,B> forward;
   std::map<B,A> backward;
 };
-
-template<typename T>
-T parse(char* str) {
-  if constexpr (std::is_same_v<T, float>) {
-    return std::stof(str);
-  }
-  else if constexpr (std::is_same_v<T, double>) {
-    return std::stod(str);
-  }
-  return 0;
-}
 
 #endif
