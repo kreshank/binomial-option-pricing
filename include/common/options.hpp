@@ -2,6 +2,7 @@
 #define OPTIONS_H
 
 #include <sstream>
+#include <string_view>
 #include <common/conversion.hpp>
 #include <common/bimap.hpp>
 
@@ -13,13 +14,14 @@ enum class OptionType {
   Custom
 };
 
-static BiMap<OptionType, std::string> OptionTypeBMap = {
+
+static constexpr auto OptionTypeBMap = BiMap<OptionType, std::string_view>::make_const({
   {OptionType::Call, "Call"},
   {OptionType::Put, "Put"},
   {OptionType::EUCall, "EUCall"},
   {OptionType::EUPut, "EUPut"},
   {OptionType::Custom, "Custom"},
-};
+});
 
 template<typename T>
 struct Scenario {
