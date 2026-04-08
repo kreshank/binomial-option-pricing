@@ -9,8 +9,8 @@ template<typename T>
 class _IBModel {
 public:
   virtual ~_IBModel() = default;
-  void _set_eval(const EvalEngine<T>& f) {
-    this->f = f;
+  void _set_eval(EvalEngine<T> f) {
+    this->f = std::move(f);
   }
   virtual void compute_model() = 0;
   _IBModel() = default;
@@ -157,9 +157,9 @@ public:
       model = std::make_unique<_BinomModelPathDependent<T>>(scenario);
     }
   }
-  void _set_eval(const EvalEngine<T>& f) {
-    this->f = f;
-    model->_set_eval(f);
+  void _set_eval(EvalEngine<T> f) {
+    this->f = std::move(f);
+    model->_set_eval(std::move(f));
   }
   void compute_model() {
     model->compute_model();

@@ -1,31 +1,80 @@
 #ifndef EXPRS_H
 #define EXPRS_H
 
+#include <common/bimap.hpp>
 #include <memory>
 #include <vector>
 #include <string_view>
 
+#define EXPR_TYPE_LIST(X) \
+  X(Invalid)              \
+  X(Number)           	  \
+  X(Identifier)	          \
+  X(Unary)	              \
+  X(Binary)	              \
+  X(Callable)	            \
+  X(If)	                  \
+  X(Index)	              \
+  X(Range)	              \
+  X(ListReduction)	      \
+  X(RangeReduction)	      \
+  X(Count)
+
 enum class ExprType {
-  Number,
-  Identifier,
-  Unary,
-  Binary,
-  Callable,
-  If,
-  Index,
-  Range,
-  ListReduction,
-  RangeReduction,
+#define X(name) name,
+  EXPR_TYPE_LIST(X)
+#undef X
 };
 
+static constexpr auto ExprTypeBiMap = BiMap<ExprType, std::string_view>::make_const({
+#define X(name) {ExprType::name, #name},
+  EXPR_TYPE_LIST(X)
+#undef X
+});
+
+#define REDUCE_OP_LIST(X) \
+  X(Sum)                  \
+  X(Prod)                 \
+  X(Min)                  \
+  X(Max)                  \
+  X(Avg)                  \
+  X(E)                    \
+  X(Count)
+
 enum class ReduceOp {
-  Sum,
-  Prod,
-  Min,
-  Max,
-  Avg,
-  E,
+#define X(name) name,
+  REDUCE_OP_LIST(X)
+#undef X
 };
+
+static constexpr auto ReduceOpBiMap = BiMap<ReduceOp, std::string_view>::make_const({
+#define X(name) {ReduceOp::name, #name},
+  REDUCE_OP_LIST(X)
+#undef X
+});
+
+#define CALL_OP_LIST(X) \
+  X(Log)                \
+  X(Exp)                \
+  X(Sqrt)               \
+  X(Square)             \
+  X(Pow)                \
+  X(Abs)                \
+  X(Count)
+
+enum class CallOp {
+#define X(name) name,
+  CALL_OP_LIST(X)
+#undef X
+};
+
+static constexpr auto CallOpBiMap = BiMap<CallOp, std::string_view>::make_const({
+#define X(name) {CallOp::name, #name},
+  CALL_OP_LIST(X)
+#undef X
+});
+
+
 
 struct Expr {
   ExprType t;
@@ -48,7 +97,7 @@ struct IdentifierExpr : Expr {
   std::string_view name;
 
   explicit IdentifierExpr(std::string_view _name)
-    : Expr(ExprType::Number), 
+    : Expr(ExprType::Identifier), 
       name(_name) 
   {}
 };
@@ -59,7 +108,7 @@ struct UnaryExpr : Expr {
 
   explicit UnaryExpr(std::string_view _op,
                      std::unique_ptr<Expr> _obj)
-    : Expr(ExprType::Number),
+    : Expr(ExprType::Unary),
       op(std::move(_op)), 
       obj(std::move(_obj)) 
   {}
@@ -81,14 +130,14 @@ struct BinaryExpr : Expr {
 };
 
 struct CallExpr : Expr {
-  std::string_view op;
-  std::unique_ptr<Expr> arg;
+  std::unique_ptr<IdentifierExpr> op;
+  std::vector<std::unique_ptr<Expr>> args;
 
-  explicit CallExpr(std::string_view _op,
-                    std::unique_ptr<Expr> _arg)
+  explicit CallExpr(std::unique_ptr<IdentifierExpr> _op,
+                    std::vector<std::unique_ptr<Expr>> _args)
     : Expr(ExprType::Callable),
       op(std::move(_op)),
-      arg(std::move(_arg))
+      args(std::move(_args))
   {}
 };
 
@@ -145,17 +194,17 @@ struct ListReduceExpr : Expr {
 
 struct RangeReduceExpr : Expr {
   ReduceOp op;
-  std::unique_ptr<IdentifierExpr> var;
+  std::unique_ptr<IdentifierExpr> index;
   std::unique_ptr<RangeExpr> range;
   std::unique_ptr<Expr> body;
 
   explicit RangeReduceExpr(ReduceOp _op,
-                           std::unique_ptr<IdentifierExpr> _var,
+                           std::unique_ptr<IdentifierExpr> _index,
                            std::unique_ptr<RangeExpr> _range,
                            std::unique_ptr<Expr> _body)
     : Expr(ExprType::RangeReduction),
       op(_op),
-      var(std::move(_var)),
+      index(std::move(_index)),
       range(std::move(_range)),
       body(std::move(_body))
   {}

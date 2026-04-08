@@ -118,11 +118,20 @@ public:
   template <size_t N>
   using const_t = ConstexprBiMap<A, B, N>;
 
+  /*
+   * Returns constexpr-friendly initialized BiMap. 
+   * Will automatically deduce template input size.
+   * @param initializer list of `std::pair<A, B>`
+   */
   template<size_t N>
   static constexpr auto make_const(std::pair<A, B> const (&arr)[N]) {
     return const_t{arr};
   }
 
+  /*
+   * Returns constexpr-friendly initialized BiMap
+   * @param `std::array` of `std::pair<A, B>` 
+   */
   template<size_t N>
   static constexpr auto make_const(std::array<std::pair<A, B>, N> const& arr) {
     return const_t{arr};

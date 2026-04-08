@@ -44,13 +44,13 @@ void dispatch(int argc, char* argv[]) {
 
     }
     BinomModel<T> model(scenario);
-    model._set_eval(f);
+    model._set_eval(std::move(f));
     model.compute_model();
   }
   catch (const std::invalid_argument& e) {
     std::cerr << "Invalid arguments. " << e.what() << "\n";
   }
-  catch (const std::exception e) {
+  catch (const std::exception& e) {
     std::cerr << "Unknown exception: " << e.what() << "\n";
   }
 }

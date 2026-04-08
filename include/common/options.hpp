@@ -14,7 +14,6 @@ enum class OptionType {
   Custom
 };
 
-
 static constexpr auto OptionTypeBMap = BiMap<OptionType, std::string_view>::make_const({
   {OptionType::Call, "Call"},
   {OptionType::Put, "Put"},
